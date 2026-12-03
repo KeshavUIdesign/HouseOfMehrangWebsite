@@ -1,0 +1,371 @@
+// House of Mehrang - Complete Supabase PostgreSQL Schema
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+enum Role {
+  OWNER
+  MANAGER
+  STAFF
+  CUSTOMER
+}
+
+enum ProductStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum EnquiryType {
+  CONTACT
+  SAMPLE_REQUEST
+  QUOTATION
+  STUDIO_VISIT
+  TRADE_APPLICATION
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  SAMPLE_SENT
+  WON
+  CLOSED
+}
+
+model User {
+  id                   String        @id @default(uuid())
+  email                String        @unique
+  name                 String
+  phone                String?
+  passwordHash         String?
+  role                 Role          @default(CUSTOMER)
+  isActive             Boolean       @default(true)
+  lastLogin            DateTime?
+  failedLoginAttempts  Int           @default(0)
+  lockedUntil          DateTime?
+  resetToken           String?
+  resetTokenExpiry     DateTime?
+  mustChangePassword   Boolean       @default(false)
+  addresses            Address[]
+  orders               Order[]
+  activityLogs         ActivityLog[]
+  stockLogs            StockLog[]
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+}
+
+model Address {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName  String
+  phone     String
+  street1   String
+  street2   String?
+  city      String
+  state     String
+  pinCode   String
+  country   String   @default("India")
+  isDefault Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model Collection {
+  id           String    @id @default(uuid())
+  slug         String    @unique
+  name         String
+  description  String?
+  image        String?
+  displayOrder Int       @default(0)
+  isHidden     Boolean   @default(false)
+  products     Product[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Product {
+  id                String        @id @default(uuid())
+  slug              String        @unique
+  name              String
+  sku               String?       @unique
+  collectionId      String?
+  collectionRel     Collection?   @relation(fields: [collectionId], references: [id])
+  collection        String        @default("Calm")
+  type              String        @default("WALLPAPER") // WALLPAPER, PANEL, FABRIC, CUSTOM_PRINT
+  category          String        @default("WALLPAPER")
+  shortDescription  String?
+  description       String        @default("")
+  samplePrice       Float         @default(250)
+  rollPrice         Float?
+  price             Float         @default(250)
+  pricePerSqFt      Float?
+  rollSize          String?
+  patternRepeat     String?
+  material          String?
+  finish            String?
+  careNotes         String?
+  tags              String[]      @default([])
+  status            ProductStatus @default(PUBLISHED)
+  featured          Boolean       @default(false)
+  displayOrder      Int           @default(0)
+  image             String        @default("88bb3.png")
+  images            Json?
+  stockQuantity     Int           @default(50)
+  lowStockThreshold Int           @default(10)
+  allowBackorder    Boolean       @default(false)
+  inStock           Boolean       @default(true)
+  deletedAt         DateTime?     // 30-day soft delete
+  specs             Json?
+  orderItems        OrderItem[]
+  stockLogs         StockLog[]
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+}
+
+model StockLog {
+  id           String   @id @default(uuid())
+  productId    String
+  product      Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+  oldQuantity  Int
+  newQuantity  Int
+  changeAmount Int
+  reason       String   // "received_stock", "damaged", "correction", "return", "order_placed", "order_cancelled"
+  notes        String?
+  createdAt    DateTime @default(now())
+}
+
+model Order {
+  id                String      @id @default(uuid())
+  orderNumber       String      @unique
+  userId            String?
+  user              User?       @relation(fields: [userId], references: [id])
+  customerName      String
+  customerEmail     String
+  customerPhone     String
+  shippingAddress   Json
+  billingAddress    Json?
+  subtotal          Float
+  shippingFee       Float       @default(100)
+  total             Float
+  currency          String      @default("INR")
+  status            OrderStatus @default(PENDING)
+  courierName       String?
+  trackingNumber    String?
+  internalNotes     String?
+  razorpayOrderId   String?     @unique
+  razorpayPaymentId String?     @unique
+  razorpaySignature String?
+  items             OrderItem[]
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId   String?
+  product     Product? @relation(fields: [productId], references: [id])
+  productName String
+  unitPrice   Float
+  quantity    Int      @default(1)
+  isSample    Boolean  @default(true)
+}
+
+model Enquiry {
+  id             String        @id @default(uuid())
+  enquiryNumber  String        @unique
+  type           EnquiryType   @default(CONTACT)
+  status         EnquiryStatus @default(NEW)
+  name           String
+  email          String
+  phone          String
+  subject        String?
+  message        String?
+  roomType       String?
+  artworkName    String?
+  wallWidth      Float?
+  wallHeight     Float?
+  wallArea       Float?
+  estimatedPrice Float?
+  companyName    String?
+  tradeRole      String?
+  city           String?
+  gstNumber      String?
+  website        String?
+  preferredDate  String?
+  assignedTo     String?
+  internalNotes  String?
+  timeline       Json?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+}
+
+model TradeApplication {
+  id          String   @id @default(uuid())
+  fullName    String
+  companyName String
+  email       String
+  phone       String
+  tradeRole   String
+  city        String
+  gstNumber   String?
+  website     String?
+  message     String?
+  status      String   @default("PENDING")
+  createdAt   DateTime @default(now())
+}
+
+model Consultation {
+  id            String   @id @default(uuid())
+  name          String
+  email         String
+  phone         String
+  preferredDate String?
+  roomType      String?
+  notes         String?
+  status        String   @default("NEW")
+  createdAt     DateTime @default(now())
+}
+
+model ActivityLog {
+  id         String   @id @default(uuid())
+  userId     String?
+  user       User?    @relation(fields: [userId], references: [id])
+  userEmail  String
+  userName   String
+  userRole   String
+  action     String   // "LOGIN_SUCCESS", "LOGIN_FAILED", "USER_INVITE", "USER_UPDATE", "USER_DEACTIVATE", "PASSWORD_RESET", "SETTINGS_UPDATE"
+  entityType String   // "User", "Product", "Order", "Enquiry", "Setting", "Auth"
+  entityId   String?
+  details    Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model MediaFile {
+  id        String   @id @default(uuid())
+  filename  String
+  url       String
+  folder    String   @default("General")
+  mimeType  String
+  size      Int
+  altText   String?
+  width     Int?
+  height    Int?
+  isSystem  Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BlogPost {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  title       String
+  excerpt     String?
+  content     String
+  coverImage  String?
+  author      String    @default("Studio Team")
+  category    String    @default("DESIGN NOTES")
+  tags        String[]  @default([])
+  publishedAt DateTime?
+  status      String    @default("DRAFT") // DRAFT, PUBLISHED, SCHEDULED
+  metaTitle   String?
+  metaDesc    String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model PageContent {
+  id        String        @id @default(uuid())
+  slug      String        @unique // homepage, about, trade, contact, privacy, terms, refund-shipping
+  title     String
+  content   Json
+  status    String        @default("PUBLISHED")
+  metaTitle String?
+  metaDesc  String?
+  updatedBy String?
+  updatedAt DateTime      @updatedAt
+  versions  PageVersion[]
+}
+
+model PageVersion {
+  id        String      @id @default(uuid())
+  pageId    String
+  page      PageContent @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  content   Json
+  savedBy   String?
+  notes     String?
+  createdAt DateTime    @default(now())
+}
+
+model FAQItem {
+  id           String   @id @default(uuid())
+  question     String
+  answer       String
+  category     String   @default("General")
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Testimonial {
+  id           String   @id @default(uuid())
+  clientName   String
+  clientRole   String?
+  quote        String
+  project      String?
+  rating       Int      @default(5)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model TeamMember {
+  id           String   @id @default(uuid())
+  name         String
+  role         String
+  bio          String?
+  image        String?
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model UrlRedirect {
+  id             String   @id @default(uuid())
+  sourceUrl      String   @unique
+  destinationUrl String
+  statusCode     Int      @default(301)
+  isActive       Boolean  @default(true)
+  hitCount       Int      @default(0)
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}

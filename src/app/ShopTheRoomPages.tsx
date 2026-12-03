@@ -590,225 +590,235 @@ export function WallpaperProductPage() {
 
   return (
     <main className="wallpaper-product-page">
-      <div className="product-breadcrumb wrap">
-        <Link to="/wallpapers">Wallpapers</Link>
-        <span>/</span>
-        <span>{product.collection}</span>
-        <span>/</span>
-        <strong>{product.name}</strong>
-      </div>
-
-      <section className="product-detail-layout wrap">
-        <div className="product-gallery">
-          <div className="product-thumbnails">
-            {gallery.map((image, index) => (
-              <button
-                className={galleryIndex === index ? "active" : ""}
-                type="button"
-                onClick={() => setGalleryIndex(index)}
-                key={`${image}-${index}`}
-              >
-                <img src={`${A}/${image}`} alt="" />
-              </button>
-            ))}
-          </div>
-          <div className="product-gallery-main">
-            <img
-              src={`${A}/${gallery[galleryIndex]}`}
-              alt={`${product.name} view ${galleryIndex + 1}`}
-            />
-            <span>VIEW {galleryIndex + 1} / {gallery.length}</span>
-          </div>
-        </div>
-
-        <aside className="product-buy-panel">
-          <span className="eyebrow">
-            {product.collection.toUpperCase()} COLLECTION
-          </span>
+      <section className="product-mockup-hero">
+        <img src={`${A}/c4c45.png`} alt={`${product.name} styled in a room`} />
+        <div
+          className="product-mockup-wallpaper"
+          style={{ backgroundImage: `url(${A}/${product.image})` }}
+        />
+        <div className="product-hero-shade" />
+        <aside className="product-hero-card">
+          <span>{product.collection.toUpperCase()} COLLECTION</span>
           <h1>{product.name}</h1>
-          <p className="product-illustration">
-            An original House of Mehrang illustration, composed to give the
-            wall something beautiful to say.
-          </p>
           <p>{product.description}</p>
-          <strong className="product-price">
-            From ₹{product.price.toLocaleString("en-IN")}
-          </strong>
-
-          <fieldset>
-            <legend>Colour option</legend>
-            <div className="colour-options">
-              {["Blush", "Sage", "Sand"].map((name, index) => (
-                <button
-                  className={colour === index ? "active" : ""}
-                  type="button"
-                  onClick={() => setColour(index)}
-                  aria-label={name}
-                  key={name}
-                />
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="product-selectors">
-            <label>
-              Size
-              <select value={size} onChange={(event) => setSize(event.target.value)}>
-                <option>Standard roll</option>
-                <option>Custom wall size</option>
-                <option>Sample swatch</option>
-              </select>
-            </label>
-            <label>
-              Texture
-              <select
-                value={texture}
-                onChange={(event) => setTexture(event.target.value)}
-              >
-                <option>Signature matte</option>
-                <option>Soft linen</option>
-                <option>Textured canvas</option>
-              </select>
-            </label>
-          </div>
-
-          <div className="quantity-row">
-            <span>Quantity</span>
-            <div>
-              <button
-                type="button"
-                onClick={() => setQuantity((current) => Math.max(1, current - 1))}
-              >
-                −
-              </button>
-              <strong>{quantity}</strong>
-              <button
-                type="button"
-                onClick={() => setQuantity((current) => current + 1)}
-              >
-                +
-              </button>
-            </div>
-          </div>
-
-          <Link className="pill primary wide" to="/cart">
-            Add to bag
-          </Link>
-          <Link className="pill sample-button wide" to="/cart">
-            Order a sample first · ₹{product.price}
-          </Link>
-          <a
-            className="product-expert-link"
-            href="https://wa.me/910000000000"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Still unsure what to buy? Ask our wall experts
+          <strong>From ₹{product.price.toLocaleString("en-IN")}</strong>
+          <a className="pill light-pill" href="#product-main">
+            View details
           </a>
         </aside>
       </section>
 
-      <section className="wall-preview-section">
-        <div className="wrap">
-          <div>
-            <span className="eyebrow">SEE IT ON YOUR WALL</span>
-            <h2>Try the design in your own room.</h2>
-            <p>
-              Upload a photograph of your wall to create a quick visual
-              reference before ordering samples.
+      <div id="product-main">
+        <div className="product-breadcrumb wrap">
+          <Link to="/wallpapers">Wallpapers</Link>
+          <span>/</span>
+          <span>{product.collection}</span>
+          <span>/</span>
+          <strong>{product.name}</strong>
+        </div>
+
+        <section className="product-detail-layout wrap">
+          <div className="product-gallery">
+            <div className="product-thumbnails">
+              {gallery.map((image, index) => (
+                <button
+                  className={galleryIndex === index ? "active" : ""}
+                  type="button"
+                  onClick={() => setGalleryIndex(index)}
+                  key={`${image}-${index}`}
+                >
+                  <img src={`${A}/${image}`} alt="" />
+                </button>
+              ))}
+            </div>
+            <div className="product-gallery-main">
+              <img
+                src={`${A}/${gallery[galleryIndex]}`}
+                alt={`${product.name} view ${galleryIndex + 1}`}
+              />
+              <span>VIEW {galleryIndex + 1} / {gallery.length}</span>
+            </div>
+          </div>
+
+          <aside className="product-buy-panel">
+            <span className="eyebrow">
+              {product.collection.toUpperCase()} COLLECTION
+            </span>
+            <h1>{product.name}</h1>
+            <p className="product-illustration">
+              An original House of Mehrang illustration, composed to give the
+              wall something beautiful to say.
             </p>
-            <label className="pill primary upload-preview">
-              Upload a room photo
-              <input type="file" accept="image/*" onChange={uploadRoom} />
-            </label>
-          </div>
-          <div className="wall-preview-canvas">
-            {roomPreview ? (
-              <>
-                <img src={roomPreview} alt="Your uploaded room" />
-                <div
-                  className="preview-wallpaper"
-                  style={{ backgroundImage: `url(${A}/${product.image})` }}
-                />
-              </>
-            ) : (
-              <>
-                <img src={`${A}/c4c45.png`} alt="Example styled room" />
-                <div
-                  className="preview-wallpaper"
-                  style={{ backgroundImage: `url(${A}/${product.image})` }}
-                />
-                <span>Example preview</span>
-              </>
-            )}
-          </div>
-        </div>
-      </section>
+            <p>{product.description}</p>
+            <strong className="product-price">
+              From ₹{product.price.toLocaleString("en-IN")}
+            </strong>
 
-      <section className="product-information wrap">
-        <div className="product-accordions">
-          {productDetails.map((detail, index) => (
-            <article className={openDetail === index ? "open" : ""} key={detail.title}>
-              <button
-                type="button"
-                onClick={() => setOpenDetail(openDetail === index ? -1 : index)}
-              >
-                <span>{detail.title}</span>
-                <strong>{openDetail === index ? "−" : "+"}</strong>
-              </button>
-              {openDetail === index && <p>{detail.copy}</p>}
-            </article>
-          ))}
-        </div>
-        <aside className="measurement-card">
-          <span className="eyebrow">MEASURE WITH CONFIDENCE</span>
-          <h2>How to measure your wall.</h2>
-          <p>
-            Measure the full width and height, including doors and windows. Our
-            studio can confirm final quantities and pattern allowance.
-          </p>
-          <Link className="pill outline" to="/imagine-your-wall">
-            Open the wall estimator
-          </Link>
-        </aside>
-      </section>
+            <fieldset>
+              <legend>Colour option</legend>
+              <div className="colour-options">
+                {["Blush", "Sage", "Sand"].map((name, index) => (
+                  <button
+                    className={colour === index ? "active" : ""}
+                    type="button"
+                    onClick={() => setColour(index)}
+                    aria-label={name}
+                    key={name}
+                  />
+                ))}
+              </div>
+            </fieldset>
 
-      <section className="product-testimonials">
-        <div className="wrap">
-          <span className="eyebrow">LIVED WITH, LOVED DAILY</span>
-          <h2>What our clients say.</h2>
-          <div>
-            {[
-              "The sample made the decision easy. The colour changes beautifully through the day.",
-              "The team helped us with scale and quantity, and the finished wall feels completely ours.",
-              "Detailed, playful and still peaceful. It transformed the room without overwhelming it.",
-            ].map((quote, index) => (
-              <blockquote key={quote}>
-                <span>★★★★★</span>
-                <p>“{quote}”</p>
-                <cite>House of Mehrang client · 0{index + 1}</cite>
-              </blockquote>
+            <div className="product-selectors">
+              <label>
+                Size
+                <select value={size} onChange={(event) => setSize(event.target.value)}>
+                  <option>Standard roll</option>
+                  <option>Custom wall size</option>
+                  <option>Sample swatch</option>
+                </select>
+              </label>
+              <label>
+                Texture
+                <select
+                  value={texture}
+                  onChange={(event) => setTexture(event.target.value)}
+                >
+                  <option>Signature matte</option>
+                  <option>Soft linen</option>
+                  <option>Textured canvas</option>
+                </select>
+              </label>
+            </div>
+
+            <div className="quantity-row">
+              <span>Quantity</span>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((current) => Math.max(1, current - 1))}
+                >
+                  −
+                </button>
+                <strong>{quantity}</strong>
+                <button
+                  type="button"
+                  onClick={() => setQuantity((current) => current + 1)}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <Link className="pill primary wide" to="/cart">
+              Add to bag
+            </Link>
+            <Link className="pill sample-button wide" to="/cart">
+              Order a sample first · ₹{product.price}
+            </Link>
+
+            {/* Embedded "Imagine Your Wall" Tool */}
+            <div className="product-imagine-card">
+              <span className="eyebrow">SEE ON YOUR WALL</span>
+              <h3>Preview this design in your own space</h3>
+              <p>Upload a room photo to see how {product.name} looks in your light.</p>
+              <label className="pill light-pill upload-label">
+                Upload room photo
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={uploadRoom}
+                  className="visually-hidden"
+                />
+              </label>
+              {roomPreview && (
+                <div className="room-preview-stage">
+                  <img src={roomPreview} alt="User room upload preview" />
+                  <div
+                    className="room-preview-wallpaper-overlay"
+                    style={{ backgroundImage: `url(${A}/${product.image})` }}
+                  />
+                </div>
+              )}
+            </div>
+
+            <a
+              className="product-expert-link"
+              href="https://wa.me/910000000000"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Still unsure what to buy? Ask our wall experts
+            </a>
+          </aside>
+        </section>
+
+        <section className="product-information wrap">
+          <div className="product-accordions">
+            {productDetails.map((detail, index) => (
+              <article className={openDetail === index ? "open" : ""} key={detail.title}>
+                <button
+                  type="button"
+                  onClick={() => setOpenDetail(openDetail === index ? -1 : index)}
+                >
+                  <span>{detail.title}</span>
+                  <strong>{openDetail === index ? "−" : "+"}</strong>
+                </button>
+                {openDetail === index && <p>{detail.copy}</p>}
+              </article>
             ))}
           </div>
-        </div>
-      </section>
-
-      <section className="related-products wrap">
-        <div className="split-heading">
-          <h2>You may also like.</h2>
-          <Link to="/wallpapers">View all wallpapers</Link>
-        </div>
-        <div>
-          {related.map((item) => (
-            <Link to={`/wallpapers/${item.slug}`} key={item.slug}>
-              <img src={`${A}/${item.image}`} alt={`${item.name} wallpaper`} />
-              <span>{item.collection.toUpperCase()}</span>
-              <h3>{item.name}</h3>
-              <p>From ₹{item.price}</p>
+          <aside className="measurement-card">
+            <span className="eyebrow">MEASURE WITH CONFIDENCE</span>
+            <h2>How to measure your wall.</h2>
+            <p>
+              Measure the full width and height, including doors and windows. Our
+              studio can confirm final quantities and pattern allowance.
+            </p>
+            <Link className="pill outline" to="/imagine-your-wall">
+              Open the wall estimator
             </Link>
-          ))}
-        </div>
-      </section>
+          </aside>
+        </section>
+
+        <section className="product-testimonials">
+          <div className="wrap">
+            <span className="eyebrow">LIVED WITH, LOVED DAILY</span>
+            <h2>What our clients say.</h2>
+            <div>
+              {[
+                "The sample made the decision easy. The colour changes beautifully through the day.",
+                "The team helped us with scale and quantity, and the finished wall feels completely ours.",
+                "Detailed, playful and still peaceful. It transformed the room without overwhelming it.",
+              ].map((quote, index) => (
+                <blockquote key={quote}>
+                  <span>★★★★★</span>
+                  <p>“{quote}”</p>
+                  <cite>House of Mehrang client · 0{index + 1}</cite>
+                </blockquote>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="related-products wrap">
+          <div className="split-heading">
+            <h2>You may also like.</h2>
+            <Link to="/wallpapers">View all wallpapers</Link>
+          </div>
+          <div>
+            {related.map((item) => (
+              <Link to={`/wallpapers/${item.slug}`} key={item.slug}>
+                <img src={`${A}/${item.image}`} alt={`${item.name} wallpaper`} />
+                <span>{item.collection.toUpperCase()}</span>
+                <h3>{item.name}</h3>
+                <p>From ₹{item.price}</p>
+              </Link>
+            ))}
+          </div>
+        </section>
+      </div>
+
       <WhatsAppPrompt />
     </main>
   )

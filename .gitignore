@@ -3,6 +3,14 @@ dist/
 build/
 .cache/
 .env*
+!.env.example
+src/generated/
+*.db
+*.db-journal
+.vscode/
+start-dev.bat
+start-dev.ps1
+House_of_Mehrang_Client_Asset_Brief.pdf
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo

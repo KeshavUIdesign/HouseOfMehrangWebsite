@@ -4,13 +4,14 @@ import {
   BlogPage,
   CollectionsPage,
   ContactPage,
-  HomePage,
   ShopPage,
 } from "./MarketingPages"
+import HomePage from "./HomePage"
 import { AccountPage, CartPage, CheckoutPage, LoginPage } from "./AccountPages"
 import { FabricsPage, TradeProgrammePage } from "./EditorialPages"
 import { Footer, SiteLayout } from "./SiteLayout"
 import WallOfMehrangPage from "./WallOfMehrangPage"
+import AdminDashboard from "./AdminDashboard"
 import {
   ShopTheRoomPage,
   WallpaperProductPage,
@@ -51,6 +52,7 @@ export const router = createBrowserRouter([
       Component: (await import("./ImagineRoute")).default,
     }),
   },
+  { path: "/admin", Component: AdminDashboard },
   {
     Component: SiteLayout,
     children: [

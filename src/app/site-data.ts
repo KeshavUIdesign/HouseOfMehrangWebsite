@@ -7,6 +7,7 @@ export type Product = {
   image: string
   price: number
   description: string
+  bestSeller: boolean
 }
 
 export const products: Product[] = [
@@ -16,6 +17,7 @@ export const products: Product[] = [
     collection: "Calm",
     image: "88bb3.png",
     price: 250,
+    bestSeller: true,
     description:
       "Nature brings calm through a field of soft botanicals, rendered in powdery blush, sage and warm ivory.",
   },
@@ -25,6 +27,7 @@ export const products: Product[] = [
     collection: "Calm",
     image: "4b133.png",
     price: 250,
+    bestSeller: true,
     description:
       "Delicate stems and blooms settle into a quiet rhythm, bringing a composed softness to bedrooms and retreats.",
   },
@@ -34,6 +37,7 @@ export const products: Product[] = [
     collection: "Calm",
     image: "f0b0a.png",
     price: 200,
+    bestSeller: false,
     description:
       "A large-scale botanical study with pencil-fine detail and an airy sense of movement.",
   },
@@ -43,6 +47,7 @@ export const products: Product[] = [
     collection: "Playful",
     image: "d9f80.png",
     price: 250,
+    bestSeller: true,
     description:
       "A lush illustrated world where curious creatures and tropical leaves turn a room into a story.",
   },
@@ -52,6 +57,7 @@ export const products: Product[] = [
     collection: "Playful",
     image: "5b08b.png",
     price: 250,
+    bestSeller: true,
     description:
       "Tiny hand-drawn characters wander across an open ground, made for imaginative nurseries and playrooms.",
   },
@@ -61,6 +67,7 @@ export const products: Product[] = [
     collection: "Playful",
     image: "4d797.png",
     price: 250,
+    bestSeller: false,
     description:
       "A light-hearted scatter of friendly forms and small surprises in a softly coloured repeat.",
   },
@@ -70,10 +77,39 @@ export const products: Product[] = [
     collection: "Playful",
     image: "ba47b.png",
     price: 250,
+    bestSeller: true,
     description:
       "A dreamy fairytale landscape of castles, clouds and balloons, painted in an almost weightless palette.",
   },
 ]
+
+// Dynamically synchronize live catalogue from Supabase PostgreSQL API
+export async function syncLiveProducts(): Promise<void> {
+  try {
+    const res = await fetch("/api/products")
+    if (res.ok) {
+      const data = await res.json()
+      if (Array.isArray(data) && data.length > 0) {
+        products.length = 0
+        data.forEach((p: any) => {
+          products.push({
+            slug: p.slug,
+            name: p.name,
+            collection: p.collection || "Calm",
+            image: p.image,
+            price: p.samplePrice || p.price || 250,
+            description: p.shortDescription || p.description || "",
+            bestSeller: Boolean(p.bestSeller ?? p.isBestSeller ?? true),
+          })
+        })
+      }
+    }
+  } catch {}
+}
+
+if (typeof window !== "undefined") {
+  syncLiveProducts()
+}
 
 export const articles = [
   {

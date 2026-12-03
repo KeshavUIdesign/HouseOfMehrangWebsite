@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { RouterProvider } from "react-router"
 import { router } from "./routes"
+import { CookieConsentBanner } from "./components/CookieConsentBanner"
 
 export default function App() {
   const [preloader, setPreloader] = useState(true)
@@ -26,6 +27,7 @@ export default function App() {
   return (
     <>
       <RouterProvider router={router} />
+      <CookieConsentBanner />
       {preloader && (
         <div className={`site-preloader ${closing ? "is-closing" : ""}`}>
           <video autoPlay muted playsInline onEnded={finishPreloader}>

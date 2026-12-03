@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react"
 import { Link, NavLink, Outlet, useLocation } from "react-router"
-import { A, products } from "./site-data"
+import { A, products, syncLiveProducts } from "./site-data"
+
+export const ANNOUNCEMENT_MESSAGES = [
+  "Complimentary design guidance for your first wall",
+  "[Add offer or delivery message]",
+  "[Add studio visit message]",
+]
+
+export const WHATSAPP_URL =
+  "https://wa.me/91XXXXXXXXXX?text=Hello%20House%20of%20Mehrang"
 
 function WallpaperMenu() {
   return (
@@ -102,9 +111,29 @@ export function Header({
   const [menu, setMenu] = useState<"wallpapers" | "fabrics" | null>(null)
   const [searchOpen, setSearchOpen] = useState(false)
   const [query, setQuery] = useState("")
+  const [announcement, setAnnouncement] = useState(0)
+  const [announcementPaused, setAnnouncementPaused] = useState(false)
+
   useEffect(() => {
     if (!searchOpen) setQuery("")
   }, [searchOpen])
+
+  useEffect(() => {
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
+    if (reducedMotion.matches) {
+      setAnnouncement(0)
+      return
+    }
+    if (announcementPaused) return
+    const interval = window.setInterval(
+      () =>
+        setAnnouncement(
+          (current) => (current + 1) % ANNOUNCEMENT_MESSAGES.length,
+        ),
+      4000,
+    )
+    return () => window.clearInterval(interval)
+  }, [announcementPaused])
 
   return (
     <div
@@ -112,8 +141,14 @@ export function Header({
         dark ? "dark-stack" : ""
       }`}
     >
-      <div className="announcement-bar">
-        <span>Complimentary design guidance for your first wall</span>
+      <div
+        className="announcement-bar"
+        onMouseEnter={() => setAnnouncementPaused(true)}
+        onMouseLeave={() => setAnnouncementPaused(false)}
+      >
+        <span className="announcement-message" key={announcement}>
+          {ANNOUNCEMENT_MESSAGES[announcement]}
+        </span>
         <Link to="/contact">Request samples</Link>
       </div>
       <header
@@ -130,10 +165,8 @@ export function Header({
             type="button"
             onClick={() => setSearchOpen(true)}
           >
-            <img src={`${A}/70dff.svg`} alt="" />
             Search
           </button>
-          <NavLink to="/shop-the-room">Shop the Room</NavLink>
           <div
             className="nav-shop"
             onMouseEnter={() => setMenu("wallpapers")}
@@ -154,15 +187,10 @@ export function Header({
             </NavLink>
             {menu === "fabrics" && <FabricsMenu />}
           </div>
-          <NavLink to="/contact">Contact us</NavLink>
+          <NavLink to="/shop-the-room">Shop the room</NavLink>
+          <NavLink to="/about">About</NavLink>
         </nav>
         <div className="global-actions">
-          <Link className="utility-link" to="/trade">
-            Trade
-          </Link>
-          <Link className="utility-link" to="/about">
-            About
-          </Link>
           <Link className="round-link" to="/account" aria-label="Wishlist">
             <img src={`${A}/84088.svg`} alt="" />
           </Link>
@@ -229,16 +257,11 @@ export function Footer() {
     <footer className="global-footer">
       <div className="footer-columns">
         <div className="footer-brand">
-          <video
-            className="footer-logo-video"
-            autoPlay
-            muted
-            loop
-            playsInline
-            aria-label="House of Mehrang animated logo"
-          >
-            <source src={`${A}/footer-logo.mp4`} type="video/mp4" />
-          </video>
+          <img
+            src={`${A}/ef0f6.png`}
+            alt="House of Mehrang"
+            className="footer-logo-img"
+          />
           <p>
             Walls with character. Spaces with soul. Crafted and curated in
             Mumbai.
@@ -260,7 +283,6 @@ export function Footer() {
           <Link to="/wallpapers">Wallpapers</Link>
           <Link to="/collections">Collections</Link>
           <Link to="/fabrics">Fabrics & more</Link>
-          <Link to="/imagine-your-wall">Imagine Your Wall</Link>
         </div>
         <div>
           <b>LEGAL & HELP</b>
@@ -286,6 +308,7 @@ export function Footer() {
         <span>© House of Mehrang. All rights reserved.</span>
         <span>Mumbai · India</span>
       </div>
+      <strong className="footer-house-name">House of Mehrang</strong>
     </footer>
   )
 }
@@ -294,19 +317,24 @@ export function WhatsAppPrompt() {
   return (
     <a
       className="whatsapp-prompt"
-      href="https://wa.me/910000000000"
+      href={WHATSAPP_URL}
       target="_blank"
       rel="noreferrer"
       aria-label="Ask House of Mehrang on WhatsApp"
     >
-      <span>Still confused about what will suit your space?</span>
-      <strong>Ask us on WhatsApp</strong>
+      <span>Still not sure what will suit your space?</span>
+      <strong>Ask on WhatsApp</strong>
     </a>
   )
 }
 
 export function SiteLayout() {
   const location = useLocation()
+
+  useEffect(() => {
+    syncLiveProducts()
+  }, [location.pathname])
+
   return (
     <div className="site-shell">
       <Header />

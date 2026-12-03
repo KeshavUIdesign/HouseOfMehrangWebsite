@@ -31,9 +31,15 @@ react(),
       },
     },
     server: {
-      host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
-      port: parseInt(process.env.PORT || '8443'),
-      strictPort: true,
+      host: process.env.FIGMA_DEV_SERVER_HOST || '127.0.0.1',
+      port: parseInt(process.env.VITE_PORT || '5173'),
+      strictPort: false,
+      proxy: {
+        '/api': {
+          target: process.env.API_TARGET || 'http://127.0.0.1:5001',
+          changeOrigin: true,
+        },
+      },
       watch: {
         ignored: [
           '**/.figma/**',
@@ -41,8 +47,8 @@ react(),
       },
     },
     preview: {
-      host: process.env.FIGMA_DEV_SERVER_HOST || '0.0.0.0',
-      port: parseInt(process.env.PORT || '8443'),
+      host: process.env.FIGMA_DEV_SERVER_HOST || '127.0.0.1',
+      port: parseInt(process.env.VITE_PORT || '5173'),
     },
   }
 })

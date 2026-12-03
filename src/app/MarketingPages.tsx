@@ -13,6 +13,7 @@ import { Link } from "react-router"
 import { A, articles, products, type Product } from "./site-data"
 import { Header, PageIntro, WhatsAppPrompt } from "./SiteLayout"
 import HomeCarousel from "./HomeCarousel"
+import { mediaConfig } from "../config/media"
 
 function Arrow({ file = "a028e.svg" }: { file?: string }) {
   return <img className="inline-icon" src={`${A}/${file}`} alt="" />
@@ -416,9 +417,7 @@ export function HomePage() {
   const [mood, setMood] = useState(0)
   const [previousMood, setPreviousMood] = useState<number | null>(null)
   const homeRef = useRef<HTMLElement>(null)
-  const moodTransitionTimer = useRef<ReturnType<typeof window.setTimeout> | null>(
-    null,
-  )
+  const moodTransitionTimer = useRef<any>(null)
   useHomeParallax(homeRef)
   const moods = [
     {
@@ -473,15 +472,15 @@ export function HomePage() {
           loop
           playsInline
           preload="metadata"
-          poster={`${A}/c4c45.png`}
-          aria-label="House of Mehrang interior film"
+          poster={mediaConfig.hero.posterSrc}
+          aria-label={mediaConfig.hero.altText}
         >
-          <source src={`${A}/home-hero.mp4`} type="video/mp4" />
+          <source src={mediaConfig.hero.videoSrc} type="video/mp4" />
         </video>
         <img
           className="hero-poster"
-          src={`${A}/c4c45.png`}
-          alt="Living room with a deep teal botanical wall"
+          src={mediaConfig.hero.posterSrc}
+          alt={mediaConfig.hero.altText}
         />
         <div className="hero-shade" />
         <div className="hero-copy">
